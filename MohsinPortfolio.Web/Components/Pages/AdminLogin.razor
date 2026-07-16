@@ -1,0 +1,137 @@
+﻿@page "/admin/login"
+@rendermode InteractiveServer
+@using MohsinPortfolio.Web.Models
+
+@inject IHttpClientFactory HttpClientFactory
+
+@inject NavigationManager Navigation
+
+
+<div class="login-page">
+
+    <div class="login-card">
+
+        <h1>
+            Admin Login
+        </h1>
+
+
+        <p>
+            Sign in to manage your portfolio.
+        </p>
+
+
+        <EditForm Model="@loginModel"
+                  OnValidSubmit="@Login"
+                  FormName="admin-login-form">
+
+            <DataAnnotationsValidator />
+
+
+            <div class="form-group mb-3">
+
+                <label>
+                    Email
+                </label>
+
+
+                <InputText class="form-control"
+                           @bind-Value="loginModel.Email" />
+
+            </div>
+
+
+            <div class="form-group mb-3">
+
+                <label>
+                    Password
+                </label>
+
+
+                <InputText type="@passwordInputType"
+                           class="form-control password-input"
+                           @bind-Value="loginModel.Password" />
+
+                <button type="button"
+                        class="password-toggle"
+                        @onclick="TogglePasswordVisibility">
+
+                    @(showPassword ? "🙈" : "👁")
+
+                </button>
+
+
+            </div>
+
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger">
+
+                    @errorMessage
+
+                </div>
+            }
+
+
+            <button type="submit"
+                    class="btn btn-primary w-100">
+
+                Login
+
+            </button>
+
+        </EditForm>
+
+    </div>
+
+</div>
+
+
+@code {
+
+    private LoginRequest loginModel = new();
+
+
+    private string? errorMessage;
+
+    private bool showPassword = false;
+
+    private string passwordInputType =>
+        showPassword ? "text" : "password";
+
+
+    private void TogglePasswordVisibility()
+    {
+        showPassword = !showPassword;
+    }
+
+    private async Task Login()
+    {
+        errorMessage = null;
+
+
+        var client =
+            HttpClientFactory
+                .CreateClient("PortfolioAPI");
+
+
+        var response =
+            await client.PostAsJsonAsync(
+                "api/auth/login",
+                loginModel);
+
+
+        if (response.IsSuccessStatusCode)
+        {
+            Navigation.NavigateTo(
+                "/admin/dashboard");
+        }
+        else
+        {
+            errorMessage =
+                "Invalid email or password.";
+        }
+    }
+
+}

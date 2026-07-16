@@ -1,0 +1,348 @@
+﻿@page "/admin/projects"
+
+@rendermode InteractiveServer
+
+@using MohsinPortfolio.Web.Models
+
+@inject IHttpClientFactory HttpClientFactory
+
+@inject NavigationManager Navigation
+
+
+<div class="admin-page">
+
+    <div class="admin-page-header">
+
+        <div>
+
+            <h1>
+                Manage Projects
+            </h1>
+
+            <p>
+                Add and manage your portfolio projects.
+            </p>
+
+        </div>
+
+
+        <button class="btn btn-primary"
+                @onclick="ShowAddForm">
+
+            + Add Project
+
+        </button>
+
+    </div>
+
+
+    @if (showForm)
+    {
+        <div class="project-form-card">
+
+            <h2>
+                @(editingProject.Id == 0
+                            ? "Add Project"
+                            : "Edit Project")
+        </h2>
+
+
+            <EditForm Model="@editingProject"
+                      OnValidSubmit="@SaveProject"
+                      FormName="project-form">
+
+                <div class="mb-3">
+
+                    <label>
+                        Project Title
+                    </label>
+
+                    <InputText class="form-control"
+                               @bind-Value="editingProject.Title" />
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label>
+                        Description
+                    </label>
+
+                    <InputTextArea class="form-control"
+                                   rows="5"
+                                   @bind-Value="editingProject.Description" />
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label>
+                        Technologies
+                    </label>
+
+                    <InputText class="form-control"
+                               placeholder=".NET, Blazor, SQL Server"
+                               @bind-Value="editingProject.Technologies" />
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label>
+                        GitHub URL
+                    </label>
+
+                    <InputText class="form-control"
+                               @bind-Value="editingProject.GithubUrl" />
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label>
+                        Live Project URL
+                    </label>
+
+                    <InputText class="form-control"
+                               @bind-Value="editingProject.LiveUrl" />
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <button type="submit"
+                            class="btn btn-success">
+
+                        Save Project
+
+                    </button>
+
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            @onclick="CancelForm">
+
+                        Cancel
+
+                    </button>
+
+                </div>
+
+            </EditForm>
+
+        </div>
+        }
+
+
+    @if (projects == null)
+    {
+        <p>
+            Loading projects...
+        </p>
+    }
+    else if (!projects.Any())
+    {
+        <div class="empty-state">
+
+            <h3>
+                No projects yet
+            </h3>
+
+            <p>
+                Add your first portfolio project.
+            </p>
+
+        </div>
+    }
+    else
+    {
+        <div class="admin-projects-grid">
+
+            @foreach (var project in projects)
+            {
+                <div class="admin-project-card">
+
+                    <div class="project-card-header">
+
+                        <h3>
+                            @project.Title
+                        </h3>
+
+                    </div>
+
+
+                    <p>
+                        @project.Description
+                    </p>
+
+
+                    <div class="technology-tags">
+
+                        @foreach (var technology in
+                                        project.Technologies
+                                        .Split(',', StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            <span class="technology-tag">
+
+                                @technology.Trim()
+
+                            </span>
+                        }
+
+                    </div>
+
+
+                    <div class="project-actions">
+
+                        <button class="btn btn-outline-primary"
+                                @onclick="() => EditProject(project)">
+
+                            Edit
+
+                        </button>
+
+
+                        <button class="btn btn-outline-danger"
+                                @onclick="() => DeleteProject(project.Id)">
+
+                            Delete
+
+                        </button>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>
+
+
+@code
+{
+    private List<Project>? projects;
+
+
+    private Project editingProject = new();
+
+
+    private bool showForm;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProjects();
+    }
+
+
+    private async Task LoadProjects()
+    {
+        var client =
+            HttpClientFactory
+                .CreateClient("PortfolioAPI");
+
+        projects =
+            await client.GetFromJsonAsync<List<Project>>(
+                "api/projects");
+    }
+
+
+    private void ShowAddForm()
+    {
+        editingProject = new Project();
+
+        showForm = true;
+    }
+
+
+    private void EditProject(Project project)
+    {
+        editingProject = new Project
+        {
+            Id = project.Id,
+
+            Title = project.Title,
+
+            Description = project.Description,
+
+            Technologies = project.Technologies,
+
+            GithubUrl = project.GithubUrl,
+
+            LiveUrl = project.LiveUrl
+        };
+
+        showForm = true;
+    }
+
+
+    private async Task SaveProject()
+    {
+        var client =
+            HttpClientFactory
+                .CreateClient("PortfolioAPI");
+
+
+        HttpResponseMessage response;
+
+
+        if (editingProject.Id == 0)
+        {
+            response =
+                await client.PostAsJsonAsync(
+                    "api/projects",
+                    editingProject);
+        }
+        else
+        {
+            response =
+                await client.PutAsJsonAsync(
+                    $"api/projects/{editingProject.Id}",
+                    editingProject);
+        }
+
+
+        if (response.IsSuccessStatusCode)
+        {
+            showForm = false;
+
+            editingProject = new Project();
+
+            await LoadProjects();
+        }
+    }
+
+
+    private async Task DeleteProject(int id)
+    {
+        var client =
+            HttpClientFactory
+                .CreateClient("PortfolioAPI");
+
+
+        var response =
+            await client.DeleteAsync(
+                $"api/projects/{id}");
+
+
+        if (response.IsSuccessStatusCode)
+        {
+            await LoadProjects();
+        }
+    }
+
+
+    private void CancelForm()
+    {
+        showForm = false;
+
+        editingProject = new Project();
+    }
+}

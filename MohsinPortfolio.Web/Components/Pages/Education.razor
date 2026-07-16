@@ -1,0 +1,77 @@
+﻿@page "/education"
+
+@using MohsinPortfolio.Web.Models
+
+@inject IHttpClientFactory HttpClientFactory
+
+
+<h1>
+    Education
+</h1>
+
+
+@if (educationList == null)
+{
+    <p>
+        Loading...
+    </p>
+}
+else
+{
+    foreach (var item in educationList)
+    {
+        <div class="card mb-3">
+
+            <div class="card-body">
+
+                <h3>
+                    @item.Degree
+                </h3>
+
+
+                <h5>
+                    @item.Institution
+                </h5>
+
+
+                <p>
+                    @item.FieldOfStudy
+                </p>
+
+
+                <p>
+                    @item.StartDate.ToString("yyyy")
+                    -
+                    @item.EndDate.ToString("yyyy")
+                </p>
+
+
+                <p>
+                    @item.Description
+                </p>
+
+            </div>
+
+        </div>
+    }
+}
+
+
+
+@code {
+
+    private List<EducationDto>? educationList;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        var client =
+            HttpClientFactory.CreateClient("PortfolioAPI");
+
+
+        educationList =
+            await client.GetFromJsonAsync<List<EducationDto>>(
+                "api/education");
+    }
+
+}

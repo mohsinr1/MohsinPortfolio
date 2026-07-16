@@ -1,0 +1,152 @@
+﻿@page "/admin/dashboard"
+
+@rendermode InteractiveServer
+
+@inject NavigationManager Navigation
+
+
+<div class="admin-dashboard">
+
+    <!-- Header -->
+
+    <div class="dashboard-header">
+
+        <div>
+
+            <h1>
+                Admin Dashboard
+            </h1>
+
+            <p>
+                Manage your professional portfolio.
+            </p>
+
+        </div>
+
+
+        <button class="btn btn-outline-danger"
+                @onclick="Logout">
+
+            Logout
+
+        </button>
+
+    </div>
+
+
+    <!-- Dashboard Cards -->
+
+    <div class="dashboard-grid">
+
+
+        <div class="dashboard-card">
+
+            <div class="dashboard-icon">
+                💼
+            </div>
+
+            <h3>
+                Projects
+            </h3>
+
+            <p>
+                Manage your portfolio projects.
+            </p>
+
+            <a href="/admin/projects"
+               class="btn btn-primary">
+
+                Manage Projects
+
+            </a>
+
+        </div>
+
+
+        <div class="dashboard-card">
+
+            <div class="dashboard-icon">
+                💻
+            </div>
+
+            <h3>
+                Experience
+            </h3>
+
+            <p>
+                Manage your professional experience.
+            </p>
+
+            <a href="/admin/experience"
+               class="btn btn-primary">
+
+                Manage Experience
+
+            </a>
+
+        </div>
+
+
+        <div class="dashboard-card">
+
+            <div class="dashboard-icon">
+                🎓
+            </div>
+
+            <h3>
+                Education
+            </h3>
+
+            <p>
+                Manage your education history.
+            </p>
+
+            <a href="/admin/education"
+               class="btn btn-primary">
+
+                Manage Education
+
+            </a>
+
+        </div>
+
+
+        <div class="dashboard-card">
+
+            <div class="dashboard-icon">
+                🏆
+            </div>
+
+            <h3>
+                Certifications
+            </h3>
+
+            <p>
+                Manage your certifications.
+            </p>
+
+            <a href="/admin/certifications"
+               class="btn btn-primary">
+
+                Manage Certifications
+
+            </a>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+@code
+{
+
+    private void Logout()
+    {
+        Navigation.NavigateTo(
+            "/admin/login");
+    }
+
+}

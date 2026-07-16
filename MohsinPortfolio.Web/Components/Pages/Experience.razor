@@ -1,0 +1,83 @@
+﻿@page "/experience"
+
+@using MohsinPortfolio.Web.Models
+
+@inject IHttpClientFactory HttpClientFactory
+
+
+<div class="container">
+
+    <h1 class="mb-4">
+        Professional Experience
+    </h1>
+
+
+    @if (experiences == null)
+    {
+        <p>
+            Loading experience...
+        </p>
+    }
+    else
+    {
+        @foreach (var item in experiences)
+        {
+            <div class="card mb-4 shadow-sm">
+
+                <div class="card-body">
+
+                    <h3>
+                        @item.Role
+                    </h3>
+
+
+                    <h5 class="text-primary">
+                        @item.Company
+                    </h5>
+
+
+                    <p>
+                        <strong>
+                            Duration:
+                        </strong>
+
+                        @item.StartDate.ToString("MMM yyyy")
+                        -
+                        @(item.EndDate.HasValue
+                                        ? item.EndDate.Value.ToString("MMM yyyy")
+                                        : "Present")
+            </p>
+
+
+                    <p>
+                        @item.Description
+                    </p>
+
+
+                </div>
+
+            </div>
+        }
+    }
+
+</div>
+
+
+
+@code {
+
+    private List<ExperienceDto>? experiences;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        var client =
+            HttpClientFactory.CreateClient("PortfolioAPI");
+
+
+        experiences =
+            await client.GetFromJsonAsync<List<ExperienceDto>>(
+                "api/experience");
+    }
+
+}

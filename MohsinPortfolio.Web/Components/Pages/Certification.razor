@@ -1,0 +1,76 @@
+﻿@page "/certifications"
+
+@using MohsinPortfolio.Web.Models
+
+@inject IHttpClientFactory HttpClientFactory
+
+
+<h1>
+    Certifications
+</h1>
+
+
+@if (certifications == null)
+{
+    <p>
+        Loading...
+    </p>
+}
+else
+{
+    foreach (var item in certifications)
+    {
+        <div class="card mb-3">
+
+            <div class="card-body">
+
+                <h3>
+                    @item.Name
+                </h3>
+
+
+                <p>
+                    Issued by:
+                    <strong>
+                        @item.Issuer
+                    </strong>
+                </p>
+
+
+                <p>
+                    @item.IssueDate.ToString("MMMM yyyy")
+                </p>
+
+
+                @if (!string.IsNullOrEmpty(item.CredentialUrl))
+                {
+                    <a href="@item.CredentialUrl"
+                       target="_blank">
+                        View Credential
+                    </a>
+                }
+
+            </div>
+
+        </div>
+    }
+}
+
+
+
+@code {
+
+    private List<CertificationDto>? certifications;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        var client =
+            HttpClientFactory.CreateClient("PortfolioAPI");
+
+
+        certifications =
+            await client.GetFromJsonAsync<List<CertificationDto>>(
+                "api/certification");
+    }
+}

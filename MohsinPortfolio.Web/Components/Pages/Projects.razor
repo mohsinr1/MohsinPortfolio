@@ -1,0 +1,67 @@
+﻿@page "/projects"
+@using MohsinPortfolio.Web.Models
+
+@inject IHttpClientFactory HttpClientFactory
+<style>
+    .project-card {
+
+    background:white;
+
+    padding:20px;
+
+}
+
+
+.project-card h3 {
+
+    color:#0d6efd;
+
+}
+</style>
+<h1>My Projects</h1>
+
+@if (projects == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    foreach (var project in projects)
+    {
+        <div class="card project-card mb-4">
+            <div class="card-body">
+
+                <h3>@project.Title</h3>
+
+                <p>
+                    @project.Description
+                </p>
+
+                <strong>
+                    Technologies:
+                </strong>
+
+                <p>
+                    @project.Technologies
+                </p>
+
+            </div>
+        </div>
+    }
+}
+
+
+@code {
+
+    private List<ProjectDto>? projects;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        var client = HttpClientFactory.CreateClient("PortfolioAPI");
+
+        projects = await client
+            .GetFromJsonAsync<List<ProjectDto>>(
+                "api/projects");
+    }
+}

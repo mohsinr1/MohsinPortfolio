@@ -1,83 +1,97 @@
 ﻿@page "/experience"
+<PageTitle>Experience — Mohsin Raza</PageTitle>
 
 @using MohsinPortfolio.Web.Models
 
 @inject IHttpClientFactory HttpClientFactory
 
 
-<div class="container">
+<div class="portfolio-page">
+    <header class="page-header">
+        <span class="page-kicker">03 / Experience</span>
+        <h1>Where I&apos;ve worked.</h1>
+        <p>Enterprise development and technical services experience, from infrastructure and networks to modern .NET applications.</p>
+    </header>
 
-    <h1 class="mb-4">
-        Professional Experience
-    </h1>
-
-
-    @if (experiences == null)
-    {
-        <p>
-            Loading experience...
-        </p>
-    }
-    else
-    {
+    <div class="timeline">
         @foreach (var item in experiences)
         {
-            <div class="card mb-4 shadow-sm">
-
-                <div class="card-body">
-
-                    <h3>
-                        @item.Role
-                    </h3>
-
-
-                    <h5 class="text-primary">
-                        @item.Company
-                    </h5>
-
-
-                    <p>
-                        <strong>
-                            Duration:
-                        </strong>
-
-                        @item.StartDate.ToString("MMM yyyy")
-                        -
-                        @(item.EndDate.HasValue
-                                        ? item.EndDate.Value.ToString("MMM yyyy")
-                                        : "Present")
-            </p>
-
-
-                    <p>
-                        @item.Description
-                    </p>
-
-
+            <article class="timeline-card">
+                <div class="timeline-meta">
+                    @item.StartDate.ToString("MMM yyyy") —<br />
+                    @(item.EndDate.HasValue ? item.EndDate.Value.ToString("MMM yyyy") : "Present")
                 </div>
-
-            </div>
+                <div>
+                    <h3>@item.Role</h3>
+                    <h4>@item.CompanyName</h4>
+                    <ul class="experience-details">
+                        @foreach (var detail in item.Description.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            <li>@detail.Trim()</li>
+                        }
+                    </ul>
+                </div>
+            </article>
         }
-    }
 
+        @if (experiences.Count == 0)
+        {
+            <article class="timeline-card">
+                <div class="timeline-meta">May 2025 —<br />Present</div>
+                <div>
+                    <h3>Technical Service Engineer — Seconded to Development Team</h3>
+                    <h4>Fidelity Group | Empowering Everything as a Service · Henley-on-Thames, UK · Hybrid</h4>
+                    <p>Supporting enterprise modernization projects, migrating applications from .NET Framework 4.7 to .NET 6 with Blazor Server. Contributing partner commission reporting, customer search and filtering, Power BI embedding, Redis caching, Telerik UI and custom authentication flows.</p>
+                </div>
+            </article>
+            <article class="timeline-card">
+                <div class="timeline-meta">Nov 2022 —<br />Aug 2025</div>
+                <div>
+                    <h3>Technical Services Engineer</h3>
+                    <h4>Fidelity Group | Empowering Everything as a Service · Henley-on-Thames, UK</h4>
+                    <p>Managed customer network installations and hosted telephony systems, including Yealink, Gamma, 3CX, LG IPECS, Unify and Mitel. Delivered Cat6, fiber, FTTP, leased lines, VPN/VLAN, UniFi Wi-Fi and Starlink solutions.</p>
+                </div>
+            </article>
+            <article class="timeline-card">
+                <div class="timeline-meta">Jun 2022 —<br />Nov 2022</div>
+                <div>
+                    <h3>Information Technology Field Engineer</h3>
+                    <h4>Barron McCann Limited · Contract · Derby, UK</h4>
+                    <p>Completed hardware installation, field deployment and technical support activities across customer sites.</p>
+                </div>
+            </article>
+            <article class="timeline-card">
+                <div class="timeline-meta">Jun 2018 —<br />Sep 2018</div>
+                <div>
+                    <h3>Information Technology Intern</h3>
+                    <h4>Fauji Fertilizer Bin Qaism Limited</h4>
+                    <p>Supported information technology operations and developed practical problem-solving experience in a large-scale industrial environment.</p>
+                </div>
+            </article>
+        }
+    </div>
 </div>
 
 
 
 @code {
 
-    private List<ExperienceDto>? experiences;
+    private List<ExperienceDto> experiences = new();
 
 
     protected override async Task OnInitializedAsync()
     {
-        var client =
-            HttpClientFactory.CreateClient("PortfolioAPI");
-
-
-        experiences =
-            await client.GetFromJsonAsync<List<ExperienceDto>>(
-                "api/experience");
+        try
+        {
+            var client = HttpClientFactory.CreateClient("PortfolioAPI");
+            experiences =
+                await client.GetFromJsonAsync<List<ExperienceDto>>("api/experience")
+                ?? new List<ExperienceDto>();
+        }
+        catch
+        {
+            experiences = new List<ExperienceDto>();
+        }
     }
 
 }

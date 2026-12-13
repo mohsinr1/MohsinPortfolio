@@ -1,0 +1,166 @@
+@page "/admin/experience"
+<PageTitle>Manage experience — Mohsin Raza</PageTitle>
+@using MohsinPortfolio.Web.Models
+@inject IHttpClientFactory HttpClientFactory
+@inject NavigationManager Navigation
+@inject MohsinPortfolio.Web.Services.AdminSession AdminSession
+
+<div class="admin-page">
+    <div class="admin-page-header">
+        <div>
+            <h1>Manage Experience</h1>
+            <p>Add and maintain professional experience entries.</p>
+        </div>
+        <button class="btn btn-primary" @onclick="ShowAddForm">+ Add Experience</button>
+    </div>
+
+    @if (showForm)
+    {
+        <div class="project-form-card">
+            <h2>@(editing.Id == 0 ? "Add Experience" : "Edit Experience")</h2>
+            <EditForm Model="editing" OnValidSubmit="Save" FormName="experience-form">
+                <div class="mb-3">
+                    <label>Role</label>
+                    <InputText class="form-control" @bind-Value="editing.Role" />
+                </div>
+                <div class="mb-3">
+                    <label>Company</label>
+                    <InputText class="form-control" @bind-Value="editing.CompanyName" />
+                </div>
+                <div class="mb-3">
+                    <label>Start date</label>
+                    <InputDate class="form-control" @bind-Value="editing.StartDate" />
+                </div>
+                <div class="mb-3">
+                    <label>End date</label>
+                    <InputDate class="form-control" @bind-Value="editing.EndDate" />
+                </div>
+                <div class="mb-3">
+                    <label>Description</label>
+                    <InputTextArea class="form-control" rows="5" @bind-Value="editing.Description" />
+                </div>
+                @if (!string.IsNullOrWhiteSpace(statusMessage))
+                {
+                    <div class="alert alert-danger">@statusMessage</div>
+                }
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">Save Experience</button>
+                    <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+                </div>
+            </EditForm>
+        </div>
+    }
+
+    @if (items.Count == 0)
+    {
+        <div class="empty-state">
+            <h3>No experience entries</h3>
+            <p>Add the first experience to this portfolio.</p>
+        </div>
+    }
+    else
+    {
+        <div class="admin-projects-grid">
+            @foreach (var item in items)
+            {
+                <article class="admin-project-card">
+                    <h3>@item.Role</h3>
+                    <p><strong>@item.CompanyName</strong></p>
+                    <p>@item.StartDate.ToString("MMM yyyy") — @(item.EndDate?.ToString("MMM yyyy") ?? "Present")</p>
+                    <ul class="experience-details">
+                        @foreach (var detail in item.Description.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            <li>@detail.Trim()</li>
+                        }
+                    </ul>
+                    <div class="project-actions">
+                        <button class="btn btn-outline-primary" @onclick="() => Edit(item)">Edit</button>
+                        <button class="btn btn-outline-danger" @onclick="() => Delete(item.Id)">Delete</button>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<ExperienceDto> items = new();
+    private ExperienceDto editing = new();
+    private bool showForm;
+    private string? statusMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!AdminSession.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/admin/login", replace: true);
+            return;
+        }
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            var client = HttpClientFactory.CreateClient("PortfolioAPI");
+            items = await client.GetFromJsonAsync<List<ExperienceDto>>("api/experience") ?? new();
+        }
+        catch
+        {
+            items = new();
+        }
+    }
+
+    private void ShowAddForm()
+    {
+        editing = new ExperienceDto { StartDate = DateTime.Today };
+        showForm = true;
+    }
+
+    private void Edit(ExperienceDto item)
+    {
+        editing = new ExperienceDto
+        {
+            Id = item.Id,
+            CompanyName = item.CompanyName,
+            Role = item.Role,
+            StartDate = item.StartDate,
+            EndDate = item.EndDate,
+            Description = item.Description
+        };
+        showForm = true;
+    }
+
+    private async Task Save()
+    {
+        statusMessage = null;
+        var client = HttpClientFactory.CreateClient("PortfolioAPI");
+        HttpResponseMessage response = editing.Id == 0
+            ? await client.PostAsJsonAsync("api/experience", editing)
+            : await client.PutAsJsonAsync($"api/experience/{editing.Id}", editing);
+
+        if (response.IsSuccessStatusCode)
+        {
+            showForm = false;
+            await Load();
+        }
+        else
+        {
+            statusMessage = "Unable to save this experience. Verify the API and database are available.";
+        }
+    }
+
+    private async Task Delete(int id)
+    {
+        var client = HttpClientFactory.CreateClient("PortfolioAPI");
+        if ((await client.DeleteAsync($"api/experience/{id}")).IsSuccessStatusCode)
+            await Load();
+    }
+
+    private void Cancel()
+    {
+        showForm = false;
+        editing = new();
+    }
+}

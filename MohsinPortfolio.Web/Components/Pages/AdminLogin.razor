@@ -1,90 +1,79 @@
 ﻿@page "/admin/login"
-@rendermode InteractiveServer
+<PageTitle>Admin login — Mohsin Raza</PageTitle>
 @using MohsinPortfolio.Web.Models
 
 @inject IHttpClientFactory HttpClientFactory
 
 @inject NavigationManager Navigation
+@inject MohsinPortfolio.Web.Services.AdminSession AdminSession
 
 
 <div class="login-page">
-
-    <div class="login-card">
-
-        <h1>
-            Admin Login
-        </h1>
-
-
-        <p>
-            Sign in to manage your portfolio.
-        </p>
-
-
-        <EditForm Model="@loginModel"
-                  OnValidSubmit="@Login"
-                  FormName="admin-login-form">
-
-            <DataAnnotationsValidator />
-
-
-            <div class="form-group mb-3">
-
-                <label>
-                    Email
-                </label>
-
-
-                <InputText class="form-control"
-                           @bind-Value="loginModel.Email" />
-
+    <div class="login-shell">
+        <a class="login-back-link" href="/">← Back to portfolio</a>
+        <section class="login-card">
+            <div class="login-brand">
+                <span class="brand-mark">MR</span>
+                <span class="brand-copy">
+                    <span class="brand-name">Mohsin Raza</span>
+                    <span class="brand-role">Portfolio administration</span>
+                </span>
             </div>
 
+            <span class="login-kicker">SECURE AREA</span>
+            <h1>Admin portal</h1>
+            <p class="login-description">Sign in with your administrator account to manage portfolio content.</p>
 
-            <div class="form-group mb-3">
+            <EditForm Model="@loginModel" OnValidSubmit="@Login" FormName="admin-login-form">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="login-validation" />
 
-                <label>
-                    Password
-                </label>
-
-
-                <InputText type="@passwordInputType"
-                           class="form-control password-input"
-                           @bind-Value="loginModel.Password" />
-
-                <button type="button"
-                        class="password-toggle"
-                        @onclick="TogglePasswordVisibility">
-
-                    @(showPassword ? "🙈" : "👁")
-
-                </button>
-
-
-            </div>
-
-
-            @if (!string.IsNullOrEmpty(errorMessage))
-            {
-                <div class="alert alert-danger">
-
-                    @errorMessage
-
+                <div class="form-group login-field">
+                    <label for="admin-email">Email address</label>
+                    <InputText id="admin-email"
+                               type="email"
+                               autocomplete="username"
+                               class="form-control"
+                               placeholder="you@example.com"
+                               @bind-Value="loginModel.Email" />
+                    <ValidationMessage For="@(() => loginModel.Email)" />
                 </div>
-            }
 
+                <div class="form-group login-field">
+                    <label for="admin-password">Password</label>
+                    <div class="password-input-wrapper">
+                        <InputText id="admin-password"
+                                   type="@passwordInputType"
+                                   autocomplete="current-password"
+                                   class="form-control password-input"
+                                   placeholder="Enter your password"
+                                   @bind-Value="loginModel.Password" />
+                        <button type="button"
+                                class="password-toggle"
+                                aria-label="@(showPassword ? "Hide password" : "Show password")"
+                                @onclick="TogglePasswordVisibility">
+                            @(showPassword ? "Hide" : "Show")
+                        </button>
+                    </div>
+                    <ValidationMessage For="@(() => loginModel.Password)" />
+                </div>
 
-            <button type="submit"
-                    class="btn btn-primary w-100">
+                @if (!string.IsNullOrWhiteSpace(errorMessage))
+                {
+                    <div class="login-error" role="alert">@errorMessage</div>
+                }
 
-                Login
-
-            </button>
-
-        </EditForm>
-
+                <button type="submit" class="login-submit" disabled="@isSubmitting">
+                    @(isSubmitting ? "Signing in..." : "Sign in")
+                    @if (!isSubmitting)
+                    {
+                        <span aria-hidden="true">→</span>
+                    }
+                </button>
+            </EditForm>
+            <p class="login-footnote"><span aria-hidden="true">●</span> Admin access is restricted to authorized users.</p>
+        </section>
     </div>
-
 </div>
 
 
@@ -96,6 +85,7 @@
     private string? errorMessage;
 
     private bool showPassword = false;
+    private bool isSubmitting;
 
     private string passwordInputType =>
         showPassword ? "text" : "password";
@@ -109,28 +99,34 @@
     private async Task Login()
     {
         errorMessage = null;
-
-
-        var client =
-            HttpClientFactory
-                .CreateClient("PortfolioAPI");
-
-
-        var response =
-            await client.PostAsJsonAsync(
-                "api/auth/login",
-                loginModel);
-
-
-        if (response.IsSuccessStatusCode)
+        isSubmitting = true;
+        try
         {
-            Navigation.NavigateTo(
-                "/admin/dashboard");
+            var client = HttpClientFactory.CreateClient("PortfolioAPI");
+            var response = await client.PostAsJsonAsync("api/auth/login", loginModel);
+
+            if (response.IsSuccessStatusCode)
+            {
+                AdminSession.SignIn();
+                Navigation.NavigateTo("/admin/dashboard");
+                return;
+            }
+
+            errorMessage = response.StatusCode == System.Net.HttpStatusCode.Unauthorized
+                ? "The email or password is incorrect."
+                : "The authentication service is unavailable. Check the API and database configuration.";
         }
-        else
+        catch (HttpRequestException)
         {
-            errorMessage =
-                "Invalid email or password.";
+            errorMessage = "Could not connect to the authentication service. Make sure the API is running.";
+        }
+        catch (TaskCanceledException)
+        {
+            errorMessage = "The authentication request timed out. Check that the API and database are responding.";
+        }
+        finally
+        {
+            isSubmitting = false;
         }
     }
 

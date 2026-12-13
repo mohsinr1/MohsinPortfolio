@@ -1,10 +1,20 @@
 using MohsinPortfolio.Web.Components;
+using MohsinPortfolio.Web.Services;
+using System.Net;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHttpClient("PortfolioAPI", client =>
 {
-    client.BaseAddress = new Uri("https://localhost:7247/");
+    client.BaseAddress = new Uri(
+        builder.Configuration["PortfolioApi:BaseUrl"]
+        ?? "https://localhost:7247/");
+    client.Timeout = TimeSpan.FromSeconds(2);
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+{
+    UseCookies = true,
+    CookieContainer = new CookieContainer()
 });
+builder.Services.AddScoped<AdminSession>();
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();

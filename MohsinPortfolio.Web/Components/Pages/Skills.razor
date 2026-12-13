@@ -1,38 +1,122 @@
 ﻿@page "/skills"
+<PageTitle>Skills — Mohsin Raza</PageTitle>
 
-<h1>Technical Skills</h1>
+<div class="portfolio-page">
+    <header class="page-header">
+        <span class="page-kicker">04 / Capabilities</span>
+        <h1>Skills &amp; expertise.</h1>
+        <p>Software development, cybersecurity, networking and technical services experience.</p>
+    </header>
 
-
-<div class="row">
-
-    <div class="col">
-        <h3>Backend</h3>
-        <ul>
-            <li>C#</li>
-            <li>.NET</li>
-            <li>ASP.NET Core</li>
-            <li>Web API</li>
-        </ul>
+    <div class="skills-columns">
+        @foreach (var group in skillGroups)
+        {
+            <section class="skill-panel">
+                <h3>@group.Name</h3>
+                <div class="skill-tags">
+                    @foreach (var skill in group.Skills)
+                    {
+                        <span class="skill-tag">
+                            @skill.Name
+                            @if (skill.Assessed)
+                            {
+                                <span class="skill-assessment">Passed assessment</span>
+                            }
+                        </span>
+                    }
+                </div>
+            </section>
+        }
     </div>
-
-
-    <div class="col">
-        <h3>Frontend</h3>
-        <ul>
-            <li>Blazor</li>
-            <li>Razor Components</li>
-            <li>JavaScript</li>
-        </ul>
-    </div>
-
-
-    <div class="col">
-        <h3>Cloud</h3>
-        <ul>
-            <li>Azure App Service</li>
-            <li>Azure SQL</li>
-            <li>GitHub Actions</li>
-        </ul>
-    </div>
-
 </div>
+
+@code {
+    private readonly SkillGroup[] skillGroups =
+    {
+        new("Software & Web", new[]
+        {
+            new Skill("C# / .NET"),
+            new Skill(".NET Core"),
+            new Skill("Blazor Server"),
+            new Skill("Microsoft Power BI"),
+            new Skill("Redis"),
+            new Skill("Telerik UI"),
+            new Skill("Microsoft Azure"),
+            new Skill("Java Developer"),
+            new Skill("Java", true),
+            new Skill("PHP"),
+            new Skill("Python (Programming Language)", true),
+            new Skill("JavaScript", true),
+            new Skill("Web Development"),
+            new Skill("Web Applications"),
+            new Skill("Cascading Style Sheets (CSS)", true),
+            new Skill("Django"),
+            new Skill("PhpMyAdmin"),
+            new Skill("Data Analysis"),
+            new Skill("Microsoft Excel", true),
+            new Skill("Microsoft Office"),
+            new Skill("Computer System Validation")
+        }),
+        new("Networking & Infrastructure", new[]
+        {
+            new Skill("IPv4"),
+            new Skill("Router Configuration"),
+            new Skill("IP CCTV"),
+            new Skill("Cat6"),
+            new Skill("CCTV Installation"),
+            new Skill("EIGRP"),
+            new Skill("Border Gateway Protocol (BGP)"),
+            new Skill("Subnetting"),
+            new Skill("Ubiquiti"),
+            new Skill("Power Tools"),
+            new Skill("Structured Cabling"),
+            new Skill("Voice over IP (VoIP)"),
+            new Skill("Telephony"),
+            new Skill("Private Branch Exchange (PBX)"),
+            new Skill("Wide Area Network (WAN)"),
+            new Skill("VLAN"),
+            new Skill("WLAN"),
+            new Skill("Local Area Network (LAN)"),
+            new Skill("LAN-WAN"),
+            new Skill("Network Switches"),
+            new Skill("Network Engineering"),
+            new Skill("Network Administration"),
+            new Skill("Networking"),
+            new Skill("Digital Signage"),
+            new Skill("System Administration"),
+            new Skill("Computer Hardware"),
+            new Skill("Hardware Installation"),
+            new Skill("Software Installation"),
+            new Skill("Field Installation"),
+            new Skill("Preventive Maintenance")
+        }),
+        new("Cybersecurity & Support", new[]
+        {
+            new Skill("Cybersecurity"),
+            new Skill("Cyber Threat Hunting (CTH)"),
+            new Skill("Network Security"),
+            new Skill("Security Monitoring"),
+            new Skill("Penetration Testing"),
+            new Skill("IT Security Best Practices"),
+            new Skill("Technical Support"),
+            new Skill("Help Desk Support"),
+            new Skill("Troubleshooting"),
+            new Skill("IT Service Management")
+        }),
+        new("Professional Skills", new[]
+        {
+            new Skill("Technical Documentation"),
+            new Skill("IT Documentation"),
+            new Skill("Testing Tools"),
+            new Skill("Attention to Detail"),
+            new Skill("Customer Service"),
+            new Skill("Problem Solving"),
+            new Skill("Communication"),
+            new Skill("Computer Literacy")
+        })
+    };
+
+    private sealed record SkillGroup(string Name, Skill[] Skills);
+
+    private sealed record Skill(string Name, bool Assessed = false);
+}

@@ -166,6 +166,9 @@ namespace MohsinPortfolio.Infrastructure.Migrations
                     b.Property<string>("CredentialUrl")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("ExpiryDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("IssueDate")
                         .HasColumnType("datetime2");
 
@@ -175,6 +178,9 @@ namespace MohsinPortfolio.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RelatedSkills")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");

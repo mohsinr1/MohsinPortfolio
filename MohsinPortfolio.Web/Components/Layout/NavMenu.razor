@@ -1,62 +1,72 @@
 ﻿<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">
-            <span class="brand-text">Mohsin Portfolio<span class="brand-dot">.</span></span>
+            <span class="brand-mark">MR</span>
+            <span class="brand-copy">
+                <span class="brand-name">Mohsin Raza</span>
+                <span class="brand-role">Software Engineer</span>
+            </span>
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+        <button class="navbar-toggler" type="button" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"></button>
     </div>
 </div>
 
-<div class="nav-scrollable">
+<div class="nav-scrollable" id="navbarNav">
     <nav class="flex-column">
         <div class="nav-item">
             <NavLink href="/" Match="NavLinkMatch.All" class="nav-link">
-                <span class="nav-text">Dashboard</span>
+                <span class="nav-index">01</span><span class="nav-text">Home</span>
             </NavLink>
         </div>
 
         <div class="nav-item">
             <NavLink href="/about" class="nav-link">
-                <span class="nav-text">About</span>
+                <span class="nav-index">02</span><span class="nav-text">About</span>
             </NavLink>
         </div>
 
         <div class="nav-item">
             <NavLink href="/experience" class="nav-link">
-                <span class="nav-text">Experience</span>
+                <span class="nav-index">03</span><span class="nav-text">Experience</span>
             </NavLink>
         </div>
 
         <div class="nav-item">
             <NavLink href="/skills" class="nav-link">
-                <span class="nav-text">Skills</span>
+                <span class="nav-index">04</span><span class="nav-text">Skills</span>
             </NavLink>
         </div>
 
         <div class="nav-item">
             <NavLink href="/projects" class="nav-link">
-                <span class="nav-text">Projects</span>
+                <span class="nav-index">05</span><span class="nav-text">Projects</span>
             </NavLink>
         </div>
 
         <div class="nav-item">
             <NavLink href="/certifications" class="nav-link">
-                <span class="nav-text">Certifications</span>
+                <span class="nav-index">06</span><span class="nav-text">Certifications</span>
             </NavLink>
         </div>
 
         <div class="nav-item">
             <NavLink href="/education" class="nav-link">
-                <span class="nav-text">Education</span>
+                <span class="nav-index">07</span><span class="nav-text">Education</span>
             </NavLink>
         </div>
 
         <div class="nav-item">
             <NavLink href="/contact" class="nav-link">
-                <span class="nav-text">Contact</span>
+                <span class="nav-index">08</span><span class="nav-text">Contact</span>
             </NavLink>
         </div>
     </nav>
+
+    <div class="nav-admin">
+        <a href="/admin/login" class="admin-portal-link">
+            <span class="nav-index" aria-hidden="true">AD</span>
+            <span>Admin portal</span>
+            <span class="admin-portal-arrow" aria-hidden="true">↗</span>
+        </a>
+    </div>
 </div>

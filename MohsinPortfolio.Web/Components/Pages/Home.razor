@@ -1,42 +1,47 @@
 ﻿@page "/"
+<PageTitle>Mohsin Raza — Software Engineer</PageTitle>
 
-<div class="hero">
+<section class="hero-section">
+    <div class="hero-grid">
+        <div class="hero-copy">
+            <p class="eyebrow"><span></span> Available for opportunities</p>
+            <h1>Mohsin Raza</h1>
+            <h2>Software Engineer <span>&amp; .NET Developer</span></h2>
+            <p class="hero-description">
+                Software Engineer specializing in .NET, modern enterprise application development,
+                and secure software practices. Background in Technical Services brings hands-on
+                experience across networking, VoIP and infrastructure.
+            </p>
+            <div class="hero-actions">
+                <a href="/projects" class="button button-primary">Explore my work <span aria-hidden="true">↗</span></a>
+                <a href="/contact" class="button button-secondary">Let&apos;s connect</a>
+            </div>
+            <div class="hero-tech">
+                <span>.NET</span><span>Blazor</span><span>Cybersecurity</span><span>SQL Server</span>
+            </div>
+        </div>
 
-
-    <h1>
-        Hi, I'm Mohsin Raza
-    </h1>
-
-
-    <h2>
-        Software Engineer
-    </h2>
-
-
-    <p>
-        I build modern enterprise applications
-        using .NET, Blazor, SQL Server and Azure.
-    </p>
-
-
-    <div>
-
-        <a href="/projects"
-           class="btn btn-primary me-3">
-
-            View Projects
-
-        </a>
-
-
-        <a href="/contact"
-           class="btn btn-outline-primary">
-
-            Contact Me
-
-        </a>
-
+        <div class="hero-visual" aria-label="Software engineering profile">
+            <div class="code-window">
+                <div class="window-bar">
+                    <span></span><span></span><span></span>
+                    <small>Portfolio.cs</small>
+                </div>
+                <pre><code><b>public class</b> SoftwareEngineer
+{
+    <b>public string</b> Name { <b>get;</b> } = <i>"Mohsin Raza"</i>;
+    <b>public string[]</b> Focus =>
+    [
+        <i>"Clean Architecture"</i>,
+        <i>"Enterprise .NET"</i>,
+        <i>"Cloud Solutions"</i>
+    ];
+}</code></pre>
+            </div>
+            <div class="status-card">
+                <div class="status-icon">✓</div>
+                <div><strong>Build quality</strong><span>Maintainable by default</span></div>
+            </div>
+        </div>
     </div>
-
-
-</div>
+</section>

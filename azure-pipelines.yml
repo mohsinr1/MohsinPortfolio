@@ -1,0 +1,100 @@
+trigger:
+  branches:
+    include:
+      - Mohsin/test
+
+pr: none
+
+pool:
+  vmImage: windows-latest
+
+variables:
+  buildConfiguration: Release
+  dotnetSdkVersion: 10.0.x
+  swashbuckleCliVersion: 10.3.1
+  apiProject: MohsinPortfolio.API/MohsinPortfolio.API.csproj
+  azureServiceConnection: REPLACE_WITH_AZURE_SERVICE_CONNECTION_NAME
+  azureWebAppName: mohsinportfolio-api
+  apimResourcePath: /mohsinportfolio-api-fhd6eraxfad4gra9.canadacentral-01.azurewebsites.net
+  apimResourceGroup: DefaultResourceGroup-SUK
+  apimServiceName: MohsinPortfolioAPIapi
+  apimApiId: MohsinPortfolioAPI
+  apimAppServiceUrl: https://mohsinportfolio-api-fhd6eraxfad4gra9.canadacentral-01.azurewebsites.net
+  apiArtifactName: api
+
+stages:
+  - stage: Build
+    displayName: Build and test API
+    jobs:
+      - job: BuildApi
+        displayName: Build API
+        steps:
+          - task: UseDotNet@2
+            displayName: Use .NET SDK
+            inputs:
+              packageType: sdk
+              version: $(dotnetSdkVersion)
+
+          - script: dotnet restore "$(apiProject)"
+            displayName: Restore
+
+          - script: dotnet build "$(apiProject)" --configuration "$(buildConfiguration)" --no-restore
+            displayName: Build
+
+          - script: dotnet test "$(apiProject)" --configuration "$(buildConfiguration)" --no-build
+            displayName: Test
+
+          - script: dotnet publish "$(apiProject)" --configuration "$(buildConfiguration)" --no-build --output "$(Build.ArtifactStagingDirectory)\api"
+            displayName: Publish
+
+          - powershell: |
+              dotnet tool install --tool-path "$(Agent.TempDirectory)\swagger-tools" Swashbuckle.AspNetCore.Cli --version "$(swashbuckleCliVersion)"
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+              & "$(Agent.TempDirectory)\swagger-tools\swagger.exe" tofile --output "$(Build.ArtifactStagingDirectory)\api\swagger.json" "$(Build.SourcesDirectory)\MohsinPortfolio.API\bin\$(buildConfiguration)\net10.0\MohsinPortfolio.API.dll" "v1"
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            displayName: Generate OpenAPI specification
+            env:
+              ConnectionStrings__DefaultConnection: 'Server=localhost;Database=Swagger;Integrated Security=True;TrustServerCertificate=True'
+
+          - task: PublishPipelineArtifact@1
+            displayName: Publish API artifact
+            inputs:
+              targetPath: $(Build.ArtifactStagingDirectory)\api
+              artifact: $(apiArtifactName)
+
+  - stage: Deploy
+    displayName: Deploy API
+    dependsOn: Build
+    condition: succeeded()
+    jobs:
+      - job: DeployApi
+        displayName: Deploy to Azure
+        steps:
+          - download: current
+            artifact: $(apiArtifactName)
+
+          - task: AzureWebApp@1
+            displayName: Deploy to Azure App Service
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              appType: webApp
+              appName: $(azureWebAppName)
+              package: $(Pipeline.Workspace)\$(apiArtifactName)
+
+          - task: AzureCLI@2
+            displayName: Import API into Azure API Management
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              scriptType: pscore
+              scriptLocation: inlineScript
+              inlineScript: |
+                az apim api import `
+                  --path "$(apimResourcePath)" `
+                  --resource-group "$(apimResourceGroup)" `
+                  --service-name "$(apimServiceName)" `
+                  --api-id "$(apimApiId)" `
+                  --service-url "$(apimAppServiceUrl)" `
+                  --specification-path "$(Pipeline.Workspace)\$(apiArtifactName)\swagger.json" `
+                  --specification-format OpenApi `
+                  --subscription-required false

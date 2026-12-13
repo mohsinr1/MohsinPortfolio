@@ -78,9 +78,10 @@ stages:
             displayName: Deploy to Azure App Service
             inputs:
               azureSubscription: $(azureServiceConnection)
-              appType: webApp
+              appType: webAppLinux          # Key: explicitly specify Linux Web App
               appName: $(azureWebAppName)
               package: $(Pipeline.Workspace)\$(apiArtifactName)
+              deploymentMethod: zipDeploy
 
           - task: AzureCLI@2
             displayName: Import API into Azure API Management

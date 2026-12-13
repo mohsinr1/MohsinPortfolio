@@ -11,13 +11,12 @@ env:
   AZURE_APIM_SERVICENAME: MohsinPortfolioAPIapi
   AZURE_APIM_API_ID: MohsinPortfolioAPI
   AZURE_APIM_APPSERVICEURL: https://mohsinportfolio-api-fhd6eraxfad4gra9.canadacentral-01.azurewebsites.net
-  SWASHBUCLE_ASPNET_CORE_CLI_PACKAGE_VERSION: 6.6.2
-  SWASHBUCKLE_DOTNET_CORE_VERSION: 6.0.x
+  SWASHBUCLE_ASPNET_CORE_CLI_PACKAGE_VERSION: 10.3.1
   API_IMPORT_SPECIFICATION_PATH: MohsinPortfolio.API\publish\swagger.json
-  API_IMPORT_DLL: MohsinPortfolio.API\bin\Release\net8.0\MohsinPortfolio.API.dll
+  API_IMPORT_DLL: MohsinPortfolio.API\bin\Release\net10.0\MohsinPortfolio.API.dll
   API_IMPORT_VERSION: v1
   CONFIGURATION: Release
-  DOTNET_CORE_VERSION: 8.0.x
+  DOTNET_CORE_VERSION: 10.0.x
   WORKING_DIRECTORY: MohsinPortfolio.API
 jobs:
   build:
@@ -28,10 +27,6 @@ jobs:
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: ${{ env.DOTNET_CORE_VERSION }}
-    - name: Setup SwashBuckle .NET Core
-      uses: actions/setup-dotnet@v4
-      with:
-        dotnet-version: ${{ env.SWASHBUCKLE_DOTNET_CORE_VERSION }}
     - name: Restore
       run: dotnet restore ${{ env.WORKING_DIRECTORY }}
     - name: Build

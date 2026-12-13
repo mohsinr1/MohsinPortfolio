@@ -1,0 +1,163 @@
+@page "/admin/education"
+<PageTitle>Manage education — Mohsin Raza</PageTitle>
+@using MohsinPortfolio.Web.Models
+@inject IHttpClientFactory HttpClientFactory
+@inject NavigationManager Navigation
+@inject MohsinPortfolio.Web.Services.AdminSession AdminSession
+
+<div class="admin-page">
+    <div class="admin-page-header">
+        <div>
+            <h1>Manage Education</h1>
+            <p>Add and maintain academic qualifications.</p>
+        </div>
+        <button class="btn btn-primary" @onclick="ShowAddForm">+ Add Education</button>
+    </div>
+
+    @if (showForm)
+    {
+        <div class="project-form-card">
+            <h2>@(editing.Id == 0 ? "Add Education" : "Edit Education")</h2>
+            <EditForm Model="editing" OnValidSubmit="Save" FormName="education-form">
+                <div class="mb-3">
+                    <label>Degree</label>
+                    <InputText class="form-control" @bind-Value="editing.Degree" />
+                </div>
+                <div class="mb-3">
+                    <label>Institution</label>
+                    <InputText class="form-control" @bind-Value="editing.Institution" />
+                </div>
+                <div class="mb-3">
+                    <label>Field of study</label>
+                    <InputText class="form-control" @bind-Value="editing.FieldOfStudy" />
+                </div>
+                <div class="mb-3">
+                    <label>Start date</label>
+                    <InputDate class="form-control" @bind-Value="editing.StartDate" />
+                </div>
+                <div class="mb-3">
+                    <label>End date</label>
+                    <InputDate class="form-control" @bind-Value="editing.EndDate" />
+                </div>
+                <div class="mb-3">
+                    <label>Description</label>
+                    <InputTextArea class="form-control" rows="5" @bind-Value="editing.Description" />
+                </div>
+                @if (!string.IsNullOrWhiteSpace(statusMessage))
+                {
+                    <div class="alert alert-danger">@statusMessage</div>
+                }
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">Save Education</button>
+                    <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+                </div>
+            </EditForm>
+        </div>
+    }
+
+    @if (items.Count == 0)
+    {
+        <div class="empty-state"><h3>No education entries</h3><p>Add the first qualification to this portfolio.</p></div>
+    }
+    else
+    {
+        <div class="admin-projects-grid">
+            @foreach (var item in items)
+            {
+                <article class="admin-project-card">
+                    <h3>@item.Degree</h3>
+                    <p><strong>@item.Institution</strong> · @item.FieldOfStudy</p>
+                    <p>@item.StartDate.ToString("yyyy") — @item.EndDate.ToString("yyyy")</p>
+                    <p>@item.Description</p>
+                    <div class="project-actions">
+                        <button class="btn btn-outline-primary" @onclick="() => Edit(item)">Edit</button>
+                        <button class="btn btn-outline-danger" @onclick="() => Delete(item.Id)">Delete</button>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<EducationDto> items = new();
+    private EducationDto editing = new();
+    private bool showForm;
+    private string? statusMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!AdminSession.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/admin/login", replace: true);
+            return;
+        }
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            var client = HttpClientFactory.CreateClient("PortfolioAPI");
+            items = await client.GetFromJsonAsync<List<EducationDto>>("api/education") ?? new();
+        }
+        catch
+        {
+            items = new();
+        }
+    }
+
+    private void ShowAddForm()
+    {
+        editing = new EducationDto { StartDate = DateTime.Today, EndDate = DateTime.Today };
+        showForm = true;
+    }
+
+    private void Edit(EducationDto item)
+    {
+        editing = new EducationDto
+        {
+            Id = item.Id,
+            Degree = item.Degree,
+            Institution = item.Institution,
+            FieldOfStudy = item.FieldOfStudy,
+            StartDate = item.StartDate,
+            EndDate = item.EndDate,
+            Description = item.Description
+        };
+        showForm = true;
+    }
+
+    private async Task Save()
+    {
+        statusMessage = null;
+        var client = HttpClientFactory.CreateClient("PortfolioAPI");
+        HttpResponseMessage response = editing.Id == 0
+            ? await client.PostAsJsonAsync("api/education", editing)
+            : await client.PutAsJsonAsync($"api/education/{editing.Id}", editing);
+
+        if (response.IsSuccessStatusCode)
+        {
+            showForm = false;
+            await Load();
+        }
+        else
+        {
+            statusMessage = "Unable to save this education entry. Verify the API and database are available.";
+        }
+    }
+
+    private async Task Delete(int id)
+    {
+        var client = HttpClientFactory.CreateClient("PortfolioAPI");
+        if ((await client.DeleteAsync($"api/education/{id}")).IsSuccessStatusCode)
+            await Load();
+    }
+
+    private void Cancel()
+    {
+        showForm = false;
+        editing = new();
+    }
+}

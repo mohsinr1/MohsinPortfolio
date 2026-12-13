@@ -1,77 +1,72 @@
 ﻿@page "/education"
+<PageTitle>Education — Mohsin Raza</PageTitle>
 
 @using MohsinPortfolio.Web.Models
 
 @inject IHttpClientFactory HttpClientFactory
 
 
-<h1>
-    Education
-</h1>
+<div class="portfolio-page">
+    <header class="page-header">
+        <span class="page-kicker">07 / Education</span>
+        <h1>Academic background.</h1>
+        <p>The education and study areas that underpin my engineering approach.</p>
+    </header>
 
+    <div class="timeline">
+        @foreach (var item in educationList)
+        {
+            <article class="timeline-card">
+                <div class="timeline-meta">@item.StartDate.ToString("yyyy") — @item.EndDate.ToString("yyyy")</div>
+                <div>
+                    <h3>@item.Degree</h3>
+                    <h4>@item.Institution · @item.FieldOfStudy</h4>
+                    <p>@item.Description</p>
+                </div>
+            </article>
+        }
 
-@if (educationList == null)
-{
-    <p>
-        Loading...
-    </p>
-}
-else
-{
-    foreach (var item in educationList)
-    {
-        <div class="card mb-3">
-
-            <div class="card-body">
-
-                <h3>
-                    @item.Degree
-                </h3>
-
-
-                <h5>
-                    @item.Institution
-                </h5>
-
-
-                <p>
-                    @item.FieldOfStudy
-                </p>
-
-
-                <p>
-                    @item.StartDate.ToString("yyyy")
-                    -
-                    @item.EndDate.ToString("yyyy")
-                </p>
-
-
-                <p>
-                    @item.Description
-                </p>
-
-            </div>
-
-        </div>
-    }
-}
+        @if (educationList.Count == 0)
+        {
+            <article class="timeline-card">
+                <div class="timeline-meta">2019 — 2022</div>
+                <div>
+                    <h3>MSc Cyber Security</h3>
+                    <h4>University of Hertfordshire · Cyber/Computer Forensics and Counterterrorism</h4>
+                    <p>Focused study in cyber security with supporting skills in technical documentation and IT documentation.</p>
+                </div>
+            </article>
+            <article class="timeline-card">
+                <div class="timeline-meta">2015 — 2019</div>
+                <div>
+                    <h3>Bachelor&apos;s degree in Computer Software Engineering</h3>
+                    <h4>Foundation University, Pakistan</h4>
+                    <p>Software engineering education covering computer science fundamentals, software development and problem solving.</p>
+                </div>
+            </article>
+        }
+    </div>
+</div>
 
 
 
 @code {
 
-    private List<EducationDto>? educationList;
+    private List<EducationDto> educationList = new();
 
 
     protected override async Task OnInitializedAsync()
     {
-        var client =
-            HttpClientFactory.CreateClient("PortfolioAPI");
-
-
-        educationList =
-            await client.GetFromJsonAsync<List<EducationDto>>(
-                "api/education");
+        try
+        {
+            var client = HttpClientFactory.CreateClient("PortfolioAPI");
+            educationList =
+                await client.GetFromJsonAsync<List<EducationDto>>("api/education")
+                ?? new List<EducationDto>();
+        }
+        catch
+        {
+            educationList = new List<EducationDto>();
+        }
     }
-
 }

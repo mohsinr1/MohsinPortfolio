@@ -10,5 +10,9 @@ public class Certification
 
     public DateTime IssueDate { get; set; }
 
+    public DateTime? ExpiryDate { get; set; }
+
+    public string? RelatedSkills { get; set; }
+
     public string? CredentialUrl { get; set; }
 }

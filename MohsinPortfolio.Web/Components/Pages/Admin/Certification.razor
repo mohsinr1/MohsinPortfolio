@@ -1,0 +1,174 @@
+@page "/admin/certifications"
+<PageTitle>Manage certifications — Mohsin Raza</PageTitle>
+@using MohsinPortfolio.Web.Models
+@inject IHttpClientFactory HttpClientFactory
+@inject NavigationManager Navigation
+@inject MohsinPortfolio.Web.Services.AdminSession AdminSession
+
+<div class="admin-page">
+    <div class="admin-page-header">
+        <div>
+            <h1>Manage Certifications</h1>
+            <p>Add and maintain professional credentials.</p>
+        </div>
+        <button class="btn btn-primary" @onclick="ShowAddForm">+ Add Certification</button>
+    </div>
+
+    @if (showForm)
+    {
+        <div class="project-form-card">
+            <h2>@(editing.Id == 0 ? "Add Certification" : "Edit Certification")</h2>
+            <EditForm Model="editing" OnValidSubmit="Save" FormName="certification-form">
+                <div class="mb-3">
+                    <label>Name</label>
+                    <InputText class="form-control" @bind-Value="editing.Name" />
+                </div>
+                <div class="mb-3">
+                    <label>Issuer</label>
+                    <InputText class="form-control" @bind-Value="editing.Issuer" />
+                </div>
+                <div class="mb-3">
+                    <label>Issue date</label>
+                    <InputDate class="form-control" @bind-Value="editing.IssueDate" />
+                </div>
+                <div class="mb-3">
+                    <label>Expiry date (optional)</label>
+                    <InputDate class="form-control" @bind-Value="editing.ExpiryDate" />
+                </div>
+                <div class="mb-3">
+                    <label>Related skills (comma separated)</label>
+                    <InputText class="form-control" @bind-Value="editing.RelatedSkills" />
+                </div>
+                <div class="mb-3">
+                    <label>Credential URL</label>
+                    <InputText class="form-control" @bind-Value="editing.CredentialUrl" />
+                </div>
+                @if (!string.IsNullOrWhiteSpace(statusMessage))
+                {
+                    <div class="alert alert-danger">@statusMessage</div>
+                }
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">Save Certification</button>
+                    <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+                </div>
+            </EditForm>
+        </div>
+    }
+
+    @if (items.Count == 0)
+    {
+        <div class="empty-state"><h3>No certifications</h3><p>Add the first certification to this portfolio.</p></div>
+    }
+    else
+    {
+        <div class="admin-projects-grid">
+            @foreach (var item in items)
+            {
+                <article class="admin-project-card">
+                    <h3>@item.Name</h3>
+                    <p><strong>@item.Issuer</strong></p>
+                    <p>Issued @item.IssueDate.ToString("MMMM yyyy")</p>
+                    @if (item.ExpiryDate.HasValue)
+                    {
+                        <p>Expires @item.ExpiryDate.Value.ToString("MMMM yyyy")</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(item.RelatedSkills))
+                    {
+                        <p>Skills: @item.RelatedSkills</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(item.CredentialUrl))
+                    {
+                        <p><a href="@item.CredentialUrl" target="_blank" rel="noopener noreferrer">View credential ↗</a></p>
+                    }
+                    <div class="project-actions">
+                        <button class="btn btn-outline-primary" @onclick="() => Edit(item)">Edit</button>
+                        <button class="btn btn-outline-danger" @onclick="() => Delete(item.Id)">Delete</button>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<CertificationDto> items = new();
+    private CertificationDto editing = new();
+    private bool showForm;
+    private string? statusMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!AdminSession.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/admin/login", replace: true);
+            return;
+        }
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            var client = HttpClientFactory.CreateClient("PortfolioAPI");
+            items = await client.GetFromJsonAsync<List<CertificationDto>>("api/certification") ?? new();
+        }
+        catch
+        {
+            items = new();
+        }
+    }
+
+    private void ShowAddForm()
+    {
+        editing = new CertificationDto { IssueDate = DateTime.Today };
+        showForm = true;
+    }
+
+    private void Edit(CertificationDto item)
+    {
+        editing = new CertificationDto
+        {
+            Id = item.Id,
+            Name = item.Name,
+            Issuer = item.Issuer,
+            IssueDate = item.IssueDate,
+            ExpiryDate = item.ExpiryDate,
+            RelatedSkills = item.RelatedSkills,
+            CredentialUrl = item.CredentialUrl
+        };
+        showForm = true;
+    }
+
+    private async Task Save()
+    {
+        statusMessage = null;
+        var client = HttpClientFactory.CreateClient("PortfolioAPI");
+        HttpResponseMessage response = editing.Id == 0
+            ? await client.PostAsJsonAsync("api/certification", editing)
+            : await client.PutAsJsonAsync($"api/certification/{editing.Id}", editing);
+
+        if (response.IsSuccessStatusCode)
+        {
+            showForm = false;
+            await Load();
+        }
+        else
+        {
+            statusMessage = "Unable to save this certification. Verify the API and database are available.";
+        }
+    }
+
+    private async Task Delete(int id)
+    {
+        var client = HttpClientFactory.CreateClient("PortfolioAPI");
+        if ((await client.DeleteAsync($"api/certification/{id}")).IsSuccessStatusCode)
+            await Load();
+    }
+
+    private void Cancel()
+    {
+        showForm = false;
+        editing = new();
+    }
+}

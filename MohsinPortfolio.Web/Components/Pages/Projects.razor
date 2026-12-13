@@ -1,67 +1,91 @@
 ﻿@page "/projects"
 @using MohsinPortfolio.Web.Models
+<PageTitle>Projects — Mohsin Raza</PageTitle>
 
 @inject IHttpClientFactory HttpClientFactory
-<style>
-    .project-card {
 
-    background:white;
+<div class="portfolio-page">
+    <header class="page-header">
+        <span class="page-kicker">05 / Selected work</span>
+        <h1>Projects &amp; solutions.</h1>
+        <p>A selection of applications built with a focus on practical architecture, usable interfaces and measurable outcomes.</p>
+    </header>
 
-    padding:20px;
-
-}
-
-
-.project-card h3 {
-
-    color:#0d6efd;
-
-}
-</style>
-<h1>My Projects</h1>
-
-@if (projects == null)
-{
-    <p>Loading...</p>
-}
-else
-{
-    foreach (var project in projects)
-    {
-        <div class="card project-card mb-4">
-            <div class="card-body">
-
+    <div class="project-grid">
+        @foreach (var project in projects)
+        {
+            <article class="project-card">
+                <span class="card-number">PROJECT / @project.Id.ToString("D2")</span>
                 <h3>@project.Title</h3>
-
-                <p>
-                    @project.Description
-                </p>
-
-                <strong>
-                    Technologies:
-                </strong>
-
-                <p>
-                    @project.Technologies
-                </p>
-
-            </div>
-        </div>
-    }
-}
+                <p>@project.Description</p>
+                <div class="technology-tags">
+                    @foreach (var technology in project.Technologies.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        <span class="technology-tag">@technology.Trim()</span>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(project.GithubUrl) || !string.IsNullOrWhiteSpace(project.LiveUrl))
+                {
+                    <div class="project-links">
+                        @if (!string.IsNullOrWhiteSpace(project.GithubUrl))
+                        {
+                            <a href="@project.GithubUrl" target="_blank" rel="noopener noreferrer">Source code ↗</a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(project.LiveUrl))
+                        {
+                            <a href="@project.LiveUrl" target="_blank" rel="noopener noreferrer">Live project ↗</a>
+                        }
+                    </div>
+                }
+            </article>
+        }
+    </div>
+</div>
 
 
 @code {
 
-    private List<ProjectDto>? projects;
+    private List<ProjectDto> projects =
+    [
+        new ProjectDto
+        {
+            Id = 1,
+            Title = "ProofVault",
+            Description = "A cross-platform evidence and job documentation application with secure, structured workflows and database-backed operations.",
+            Technologies = ".NET 8, MAUI, SQL Server, REST APIs"
+        },
+        new ProjectDto
+        {
+            Id = 2,
+            Title = "Mohsin Portfolio",
+            Description = "A full-stack professional portfolio built with Blazor, ASP.NET Core, Entity Framework and a managed content API.",
+            Technologies = "Blazor, ASP.NET Core, EF Core, Azure"
+        },
+        new ProjectDto
+        {
+            Id = 3,
+            Title = "Enterprise HRM",
+            Description = "A business application for human resource workflows, employee records and maintainable enterprise operations.",
+            Technologies = "C#, ASP.NET Core, Blazor, SQL Server"
+        }
+    ];
 
 
     protected override async Task OnInitializedAsync()
     {
-        var client = HttpClientFactory.CreateClient("PortfolioAPI");
-
-        projects = await client
-            .GetFromJsonAsync<List<ProjectDto>>(
-                "api/projects");
+        try
+        {
+            var client = HttpClientFactory.CreateClient("PortfolioAPI");
+            var liveProjects = await client.GetFromJsonAsync<List<ProjectDto>>("api/projects");
+            if (liveProjects is { Count: > 0 })
+            {
+                projects = liveProjects;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch
+        {
+            // Fallback content remains visible when the API is unavailable.
+        }
     }
 }

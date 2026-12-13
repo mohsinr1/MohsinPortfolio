@@ -1,76 +1,76 @@
 ﻿@page "/certifications"
+<PageTitle>Certifications — Mohsin Raza</PageTitle>
 
 @using MohsinPortfolio.Web.Models
 
 @inject IHttpClientFactory HttpClientFactory
 
 
-<h1>
-    Certifications
-</h1>
+<div class="portfolio-page">
+    <header class="page-header">
+        <span class="page-kicker">06 / Certifications</span>
+        <h1>Continuous learning.</h1>
+        <p>Professional credentials and learning achievements.</p>
+    </header>
 
-
-@if (certifications == null)
-{
-    <p>
-        Loading...
-    </p>
-}
-else
-{
-    foreach (var item in certifications)
-    {
-        <div class="card mb-3">
-
-            <div class="card-body">
-
-                <h3>
-                    @item.Name
-                </h3>
-
-
-                <p>
-                    Issued by:
-                    <strong>
-                        @item.Issuer
-                    </strong>
-                </p>
-
-
-                <p>
-                    @item.IssueDate.ToString("MMMM yyyy")
-                </p>
-
-
-                @if (!string.IsNullOrEmpty(item.CredentialUrl))
+    <div class="surface-grid">
+        @foreach (var item in certifications)
+        {
+            <article class="surface-card">
+                <span class="card-number">
+                    Issued @item.IssueDate.ToString("MMM yyyy")
+                    @if (item.ExpiryDate.HasValue)
+                    {
+                        <span> · Expires @item.ExpiryDate.Value.ToString("MMM yyyy")</span>
+                    }
+                </span>
+                <h3>@item.Name</h3>
+                <p>Issued by <strong>@item.Issuer</strong></p>
+                @if (!string.IsNullOrWhiteSpace(item.RelatedSkills))
                 {
-                    <a href="@item.CredentialUrl"
-                       target="_blank">
-                        View Credential
-                    </a>
+                    <div class="certification-skills">
+                        @foreach (var skill in item.RelatedSkills.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                        {
+                            <span class="technology-tag">@skill</span>
+                        }
+                    </div>
                 }
+                @if (!string.IsNullOrWhiteSpace(item.CredentialUrl))
+                {
+                    <a class="credential-link" href="@item.CredentialUrl" target="_blank" rel="noopener noreferrer">Show credential ↗</a>
+                }
+            </article>
+        }
 
-            </div>
-
-        </div>
-    }
-}
+        @if (certifications.Count == 0)
+        {
+            <article class="surface-card empty-state-card">
+                <h3>Certifications are temporarily unavailable.</h3>
+                <p>Please check back shortly.</p>
+            </article>
+        }
+    </div>
+</div>
 
 
 
 @code {
 
-    private List<CertificationDto>? certifications;
+    private List<CertificationDto> certifications = new();
 
 
     protected override async Task OnInitializedAsync()
     {
-        var client =
-            HttpClientFactory.CreateClient("PortfolioAPI");
-
-
-        certifications =
-            await client.GetFromJsonAsync<List<CertificationDto>>(
-                "api/certification");
+        try
+        {
+            var client = HttpClientFactory.CreateClient("PortfolioAPI");
+            certifications =
+                await client.GetFromJsonAsync<List<CertificationDto>>("api/certification")
+                ?? new List<CertificationDto>();
+        }
+        catch
+        {
+            certifications = new List<CertificationDto>();
+        }
     }
 }

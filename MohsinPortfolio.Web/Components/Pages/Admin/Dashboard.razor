@@ -1,8 +1,8 @@
 ﻿@page "/admin/dashboard"
-
-@rendermode InteractiveServer
+<PageTitle>Portfolio administration — Mohsin Raza</PageTitle>
 
 @inject NavigationManager Navigation
+@inject MohsinPortfolio.Web.Services.AdminSession AdminSession
 
 
 <div class="admin-dashboard">
@@ -145,8 +145,17 @@
 
     private void Logout()
     {
+        AdminSession.SignOut();
         Navigation.NavigateTo(
             "/admin/login");
+    }
+
+    protected override void OnInitialized()
+    {
+        if (!AdminSession.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/admin/login", replace: true);
+        }
     }
 
 }

@@ -1,12 +1,12 @@
 ﻿@page "/admin/projects"
-
-@rendermode InteractiveServer
+<PageTitle>Manage projects — Mohsin Raza</PageTitle>
 
 @using MohsinPortfolio.Web.Models
 
 @inject IHttpClientFactory HttpClientFactory
 
 @inject NavigationManager Navigation
+@inject MohsinPortfolio.Web.Services.AdminSession AdminSession
 
 
 <div class="admin-page">
@@ -238,19 +238,26 @@
 
     protected override async Task OnInitializedAsync()
     {
+        if (!AdminSession.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/admin/login", replace: true);
+            return;
+        }
         await LoadProjects();
     }
 
 
     private async Task LoadProjects()
     {
-        var client =
-            HttpClientFactory
-                .CreateClient("PortfolioAPI");
-
-        projects =
-            await client.GetFromJsonAsync<List<Project>>(
-                "api/projects");
+        try
+        {
+            var client = HttpClientFactory.CreateClient("PortfolioAPI");
+            projects = await client.GetFromJsonAsync<List<Project>>("api/projects");
+        }
+        catch
+        {
+            projects = new List<Project>();
+        }
     }
 
 
